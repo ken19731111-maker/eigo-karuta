@@ -1,1 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>えいごカルタ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #FFF7EC; color: #4A3728; min-height: 100vh; padding: 16px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 22px; text-align: center; margin: 6px 0 2px; }
+  .sub { text-align: center; font-size: 12px; color: #A08B77; margin-bottom: 12px; }
+  .progress { background: #fff; border: 2px solid #F3E2C7; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 10px; }
+  .progress b { color: #E8893B; font-size: 18px; }
+  .stages { display: flex; gap: 6px; margin-bottom: 10px; }
+  .stages button { flex: 1; padding: 8px 2px; border-radius: 12px; border: 2px solid #F3E2C7; background: #fff; font-size: 12.5px; font-weight: bold; color: #B07A3F; cursor: pointer; }
+  .stages button.on { background: #F2994A; border-color: #F2994A; color: #fff; }
+  .stages button.locked { opacity: .45; }
+  .goal-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #A08B77; margin-bottom: 12px; justify-content: flex-end; }
+  .goal-row button { padding: 4px 12px; border-radius: 999px; border: 2px solid #F0C48C; background: #fff; font-size: 12px; font-weight: bold; color: #B07A3F; cursor: pointer; }
+  .goal-row button.on { background: #F2994A; border-color: #F2994A; color: #fff; }
+  .modes { display: flex; gap: 8px; margin-bottom: 14px; }
+  .modes button { flex: 1; padding: 10px; border-radius: 999px; border: 2px solid #F0C48C; background: #fff; font-size: 15px; font-weight: bold; color: #B07A3F; cursor: pointer; }
+  .modes button.on { background: #F2994A; border-color: #F2994A; color: #fff; }
+  .prompt { text-align: center; margin: 8px 0 14px; }
+  .speak-btn { background: #F2994A; color: #fff; border: none; border-radius: 999px; padding: 14px 28px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #D97E2B; }
+  .speak-btn:active { transform: translateY(2px); box-shadow: none; }
+  .streak { margin-top: 10px; font-size: 15px; letter-spacing: 3px; color: #F2994A; min-height: 20px; }
+  .streak .off { color: #EAD9C2; }
+  .streak-label { font-size: 11px; color: #A08B77; letter-spacing: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: #fff; border: 3px solid #F3E2C7; border-radius: 18px; overflow: hidden; cursor: pointer; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; position: relative; transition: border-color .15s, transform .15s; }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .emoji { font-size: 84px; line-height: 1; }
+  .card.correct { border-color: #58B368; transform: scale(1.03); }
+  .card.wrong { border-color: #E4572E; opacity: .55; }
+  .card .word-tag { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(74,55,40,.82); color: #fff; font-size: 16px; font-weight: bold; text-align: center; padding: 6px 4px; display: none; }
+  .card.show-word .word-tag { display: block; }
+  .flash { text-align: center; }
+  .flash .big-card { background: #fff; border: 3px solid #F3E2C7; border-radius: 20px; overflow: hidden; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; cursor: pointer; margin-bottom: 12px; }
+  .flash .big-card img { width: 100%; height: 100%; object-fit: cover; }
+  .flash .big-card .emoji { font-size: 120px; }
+  .flash .answer { font-size: 26px; font-weight: bold; min-height: 38px; color: #E8893B; }
+  .nav-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .nav-btns button { padding: 11px 22px; border-radius: 999px; border: 2px solid #F0C48C; background: #fff; font-size: 15px; font-weight: bold; color: #B07A3F; cursor: pointer; }
+  .msg { text-align: center; font-size: 17px; font-weight: bold; min-height: 26px; margin: 10px 0 4px; }
+  .msg.good { color: #58B368; } .msg.bad { color: #E4572E; }
+  .foot { text-align: center; margin-top: 22px; }
+  .foot button { background: none; border: none; color: #C4A582; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .done-box { text-align: center; background: #fff; border: 2px solid #F3E2C7; border-radius: 18px; padding: 28px 18px; }
+  .done-box .big { font-size: 44px; margin-bottom: 8px; }
+  .done-box button { margin-top: 14px; padding: 12px 26px; border-radius: 999px; border: none; background: #F2994A; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎴 えいごカルタ</h1>
+  <div class="sub">音を聞いて、合う写真をタップ。連続で正解したら「覚えた！」</div>
 
+  <div class="stages" id="stages"></div>
+
+  <div class="progress">
+    <span>覚えた <b id="p-done">0</b> / <span id="p-total">100</span></span>
+    <span>今回 <b id="p-score">0</b> 問正解</span>
+  </div>
+  <div class="goal-row">
+    <span>「覚えた」までの連続正解：</span>
+    <button id="goal-5" onclick="setGoal(5)">5回</button>
+    <button id="goal-10" onclick="setGoal(10)">10回</button>
+  </div>
+
+  <div class="modes">
+    <button id="mode-karuta" class="on" onclick="setMode('karuta')">🎴 カルタ</button>
+    <button id="mode-flash" onclick="setMode('flash')">🖼️ フラッシュカード</button>
+  </div>
+
+  <div id="karuta-area">
+    <div class="prompt">
+      <button class="speak-btn" onclick="speakCurrent()">🔊 もう一度聞く</button>
+      <div class="streak" id="streak"></div>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="flash-area" style="display:none">
+    <div class="flash">
+      <div class="big-card" id="flash-card" onclick="revealFlash()"></div>
+      <div class="answer" id="flash-answer"></div>
+      <div class="nav-btns">
+        <button onclick="revealFlash()">答えを見る 🔊</button>
+        <button onclick="nextFlash()">次のカード →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="done-area" style="display:none">
+    <div class="done-box">
+      <div class="big">🎉</div>
+      <p><b id="done-text">ステージクリア！</b></p>
+      <button id="done-btn" onclick="goNextStage()">次のステージへ →</button>
+    </div>
+  </div>
+
+  <div class="foot"><button onclick="resetAll()">進み具合をリセット</button></div>
+</div>
+
+<script>
+const STAGE1 = [
+["water","💧","glass of water"],["coffee","☕","cup of coffee"],["tea","🍵","cup of tea"],["milk","🥛","glass of milk"],
+["bread","🍞","bread loaf"],["rice","🍚","bowl of rice"],["egg","🥚","egg"],["apple","🍎","red apple"],
+["banana","🍌","banana"],["orange","🍊","orange fruit"],["fish","🐟","fish"],["chicken","🐔","chicken"],
+["dog","🐶","dog"],["cat","🐱","cat"],["bird","🐦","bird"],["horse","🐴","horse"],
+["book","📖","open book"],["phone","📱","smartphone"],["key","🔑","key"],["bag","👜","handbag"],
+["shoes","👟","sneakers"],["hat","🎩","hat"],["glasses","👓","eyeglasses"],["watch","⌚","wrist watch"],
+["money","💰","money coins"],["car","🚗","car"],["train","🚆","train"],["bus","🚌","bus"],
+["bicycle","🚲","bicycle"],["airplane","✈️","airplane"],["boat","⛵","sailboat"],["house","🏠","house"],
+["door","🚪","door"],["window","🪟","window"],["chair","🪑","chair"],["table","🍽️","wooden table"],
+["bed","🛏️","bed"],["clock","🕐","wall clock"],["sun","☀️","sun sky"],["moon","🌙","moon night"],
+["rain","🌧️","rain"],["snow","❄️","snow"],["sea","🌊","ocean waves"],["mountain","⛰️","mountain"],
+["tree","🌳","tree"],["flower","🌸","flower"],["river","🏞️","river"],["beach","🏖️","beach"],
+["park","🛝","park playground"],["school","🏫","school building"],["hospital","🏥","hospital"],["station","🚉","train station"],
+["store","🏪","small store shop"],["restaurant","🍴","restaurant interior"],["hand","✋","human hand"],["eye","👁️","human eye"],
+["ear","👂","human ear"],["mouth","👄","mouth lips"],["hair","💇","hair"],["friend","🧑‍🤝‍🧑","friends laughing"],
+["baby","👶","baby"],["man","👨","man portrait"],["woman","👩","woman portrait"],["child","🧒","child playing"],
+["doctor","🧑‍⚕️","doctor"],["teacher","🧑‍🏫","teacher classroom"],["cook","🧑‍🍳","chef cooking"],["run","🏃","person running"],
+["swim","🏊","person swimming"],["sing","🎤","person singing"],["dance","💃","person dancing"],["read","📚","person reading book"],
+["write","✍️","hand writing pen"],["eat","😋","person eating"],["drink","🥤","person drinking"],["sleep","😴","person sleeping"],
+["walk","🚶","person walking"],["drive","🚙","driving car"],["buy","🛒","person shopping"],["smile","😊","smiling person"],
+["cry","😢","person crying"],["kitchen","🍳","kitchen"],["bath","🛁","bathtub"],["toilet","🚽","toilet"],
+["umbrella","☂️","umbrella"],["camera","📷","camera"],["computer","💻","laptop computer"],["television","📺","television"],
+["music","🎵","musical instruments"],["movie","🎬","cinema theater"],["letter","✉️","letter envelope"],["gift","🎁","gift box"],
+["ball","⚽","soccer ball"],["game","🎮","video game"],["morning","🌅","sunrise morning"],["night","🌃","city night"],
+["calendar","📅","calendar"],["sky","🌤️","blue sky clouds"],["question","❓","question mark sign"],["idea","💡","light bulb"],
+["cheese","🧀","cheese"],["butter","🧈","butter"],["cake","🎂","birthday cake"],["cookie","🍪","cookies"],["candy","🍬","candy"],
+["soup","🍲","bowl of soup"],["salad","🥗","salad"],["pizza","🍕","pizza"],["meat","🍖","meat"],["honey","🍯","honey jar"],
+["grapes","🍇","grapes"],["strawberry","🍓","strawberry"],["peach","🍑","peach"],["lemon","🍋","lemon"],["potato","🥔","potato"],
+["tomato","🍅","tomato"],["onion","🧅","onion"],["carrot","🥕","carrot"],["corn","🌽","corn"],["bear","🐻","bear"],
+["lion","🦁","lion"],["tiger","🐯","tiger"],["elephant","🐘","elephant"],["monkey","🐵","monkey"],["pig","🐷","pig"],
+["cow","🐮","cow"],["sheep","🐑","sheep"],["rabbit","🐰","rabbit"],["frog","🐸","frog"],["snake","🐍","snake"],
+["turtle","🐢","turtle"],["face","😀","smiling face"],["nose","👃","human nose"],["tooth","🦷","teeth"],["tongue","👅","tongue"],
+["arm","💪","arm"],["leg","🦵","human leg"],["foot","🦶","foot"],["finger","☝️","finger"],["bone","🦴","bone"],
+["room","🛋️","living room"],["wall","🧱","brick wall"],["stairs","🪜","staircase"],["garden","🌷","flower garden"],["shower","🚿","shower"],
+["soap","🧼","soap bubbles"],["mirror","🪞","mirror"],["lamp","🪔","lamp"],["shirt","👕","t-shirt"],["pants","👖","jeans pants"],
+["dress","👗","dress"],["coat","🧥","coat"],["socks","🧦","socks"],["gloves","🧤","gloves"],["scarf","🧣","scarf"],
+["ring","💍","ring"],["road","🛣️","road"],["bridge","🌉","bridge"],["building","🏢","building"],["city","🌆","city skyline"],
+["taxi","🚕","taxi"],["truck","🚚","truck"],["police car","🚓","police car"],["fire truck","🚒","fire truck"],["ambulance","🚑","ambulance"],
+["cloud","☁️","cloud"],["star","⭐","stars in night sky"],["rainbow","🌈","rainbow"],["leaf","🍃","green leaf"],["grass","🌱","green grass"],
+["stone","🪨","stone"],["fire","🔥","fire flames"],["ice","🧊","ice cubes"],["island","🏝️","island"],["police officer","👮","police officer"],
+["farmer","🧑‍🌾","farmer"],["artist","🎨","artist painting"],["student","🧑‍🎓","student studying"],["jump","🦘","person jumping"],["climb","🧗","person climbing"],
+["wash","🧼","washing hands"],["brush","🪥","brushing teeth"],["laugh","😂","person laughing"],["think","🤔","person thinking"],["listen","🎧","person wearing headphones"],
+["pen","🖊️","pen"],["pencil","✏️","pencil"],["paper","📄","sheet of paper"],["scissors","✂️","scissors"],["box","📦","cardboard box"],
+["map","🗺️","map"],["picture","🖼️","framed painting"],["toy","🧸","teddy bear"],["kite","🪁","kite flying"],["spring","🌸","cherry blossoms spring"],
+["summer","🌞","summer beach"],["autumn","🍂","autumn leaves"],["winter","⛄","snowman winter"]
+];
+const STAGE2 = [
+["big dog","🐶","big dog"],["small dog","🐶","small puppy"],["big cat","🐱","big cat"],["small cat","🐱","small kitten"],
+["big fish","🐟","big fish"],["small fish","🐟","small fish"],["big house","🏠","big house"],["small house","🏠","small house"],
+["big bird","🐦","big bird"],["small bird","🐦","small bird"],["red apple","🍎","red apple"],["green apple","🍏","green apple"],
+["red car","🚗","red car"],["blue car","🚗","blue car"],["red flower","🌸","red flower"],["yellow flower","🌼","yellow flower"],
+["black hat","🎩","black hat"],["white hat","🎩","white hat"],["blue bag","👜","blue bag"],["red shoes","👟","red shoes"],
+["hot coffee","☕","hot coffee steam"],["cold coffee","☕","iced coffee"],["hot tea","🍵","hot tea steam"],["cold water","💧","glass of water with ice"],
+["hot milk","🥛","hot milk steam"],["cold milk","🥛","cold glass of milk"]
+];
+const STAGE3 = [
+["dog is running","🐶","dog running"],["cat is sleeping","🐱","cat sleeping"],["baby is smiling","👶","baby smiling"],
+["bird is flying","🐦","bird flying"],["fish is swimming","🐟","fish swimming underwater"],["dog is swimming","🐶","dog swimming"],
+["cat is eating","🐱","cat eating"],["man is cooking","👨","man cooking"],["woman is reading","👩","woman reading book"],
+["child is playing","🧒","child playing"],["horse is running","🐴","horse running"],["dog is sleeping","🐶","dog sleeping"],
+["baby is crying","👶","baby crying"],["woman is singing","👩","woman singing"],["man is driving","👨","man driving car"],
+["cat is running","🐱","cat running"],["bird is singing","🐦","bird singing on branch"],["woman is dancing","👩","woman dancing"]
+];
+const STAGES = [
+  { name: "ステージ1 単語", items: STAGE1 },
+  { name: "ステージ2 2語", items: STAGE2 },
+  { name: "ステージ3 3語", items: STAGE3 }
+];
+const LS_KEY = "eigo_karuta_v2";
+let store = { progress: {}, goal: 5, stage: 0 };
+try { const s = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (s) store = Object.assign(store, s); } catch (e) {}
+let mode = "karuta";
+let current = null;
+let lock = false;
+let sessionScore = 0;
+const photoCache = {};
+
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+function keyOf(text) { return store.stage + ":" + text; }
+function st(text) { return store.progress[keyOf(text)] || { streak: 0, mastered: false }; }
+function setSt(text, v) { store.progress[keyOf(text)] = v; save(); }
+function items() { return STAGES[store.stage].items; }
+function remaining() { return items().filter(w => !st(w[0]).mastered); }
+function stageDone(idx) { const sv = store.stage; store.stage = idx; const d = STAGES[idx].items.every(w => st(w[0]).mastered); store.stage = sv; return d; }
+function stageUnlocked(idx) { return true; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function speak(word) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = "en-US"; u.rate = 0.88;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("en"));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function speakCurrent() { if (current) speak(current[0]); }
+
+async function fetchPhotos(entry) {
+  const q = entry[2];
+  if (photoCache[q]) return photoCache[q];
+  try {
+    const r = await fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=10");
+    const j = await r.json();
+    const urls = (j.results || []).map(x => x.url).filter(Boolean);
+    photoCache[q] = urls;
+    return urls;
+  } catch (e) { photoCache[q] = []; return []; }
+}
+function fillCard(el, entry) {
+  el.innerHTML = '<span class="emoji">' + entry[1] + "</span>";
+  fetchPhotos(entry).then(urls => {
+    if (!urls.length) return;
+    const img = new Image();
+    img.onload = () => { el.innerHTML = ""; el.appendChild(img); keepTag(el, entry); };
+    img.src = urls[Math.floor(Math.random() * urls.length)];
+    img.alt = "";
+  });
+}
+function keepTag(el, entry) {
+  const tag = document.createElement("div");
+  tag.className = "word-tag"; tag.textContent = entry[0];
+  el.appendChild(tag);
+}
+
+function pickDistractors(target) {
+  const t = target[0].split(" ");
+  const scored = items().filter(w => w[0] !== target[0]).map(w => {
+    const wt = w[0].split(" ");
+    return { w, s: t.filter(x => wt.includes(x)).length };
+  });
+  const close = shuffle(scored.filter(x => x.s > 0).map(x => x.w));
+  const far = shuffle(scored.filter(x => x.s === 0).map(x => x.w));
+  return close.concat(far).slice(0, 3);
+}
+
+function renderStages() {
+  const box = document.getElementById("stages");
+  box.innerHTML = "";
+  STAGES.forEach((s, i) => {
+    const b = document.createElement("button");
+    const un = stageUnlocked(i);
+    b.textContent = s.name + (stageDone(i) ? " ✅" : "");
+    b.className = (i === store.stage ? "on" : "");
+    b.onclick = () => {
+      store.stage = i; save();
+      document.getElementById("done-area").style.display = "none";
+      document.getElementById("karuta-area").style.display = mode === "karuta" ? "block" : "none";
+      renderStages(); nextRound(); if (mode === "flash") nextFlash();
+    };
+    box.appendChild(b);
+  });
+  document.getElementById("goal-5").classList.toggle("on", store.goal === 5);
+  document.getElementById("goal-10").classList.toggle("on", store.goal === 10);
+}
+function setGoal(g) { store.goal = g; save(); renderStages(); renderStreak(); }
+function renderStreak() {
+  if (!current) { document.getElementById("streak").innerHTML = ""; return; }
+  const s = st(current[0]);
+  let dots = "";
+  for (let i = 0; i < store.goal; i++) dots += i < s.streak ? "●" : '<span class="off">●</span>';
+  document.getElementById("streak").innerHTML = dots + ' <span class="streak-label">あと' + Math.max(0, store.goal - s.streak) + '回で「覚えた」</span>';
+}
+function renderProgress() {
+  const done = items().filter(w => st(w[0]).mastered).length;
+  document.getElementById("p-done").textContent = done;
+  document.getElementById("p-total").textContent = items().length;
+  document.getElementById("p-score").textContent = sessionScore;
+}
+
+function nextRound() {
+  lock = false;
+  const pool = remaining();
+  const msg = document.getElementById("msg");
+  msg.textContent = ""; msg.className = "msg";
+  if (!pool.length) {
+    document.getElementById("karuta-area").style.display = "none";
+    const last = store.stage >= STAGES.length - 1;
+    document.getElementById("done-text").textContent = last ? "全ステージ制覇！全部覚えたよ🎉" : STAGES[store.stage].name + " クリア！";
+    document.getElementById("done-btn").style.display = last ? "none" : "inline-block";
+    document.getElementById("done-area").style.display = "block";
+    renderProgress(); renderStages();
+    return;
+  }
+  current = pool[Math.floor(Math.random() * pool.length)];
+  const cards = shuffle([current].concat(pickDistractors(current)));
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  cards.forEach(entry => {
+    const d = document.createElement("div");
+    d.className = "card";
+    d.dataset.word = entry[0];
+    fillCard(d, entry);
+    const tag = document.createElement("div");
+    tag.className = "word-tag"; tag.textContent = entry[0];
+    d.appendChild(tag);
+    d.onclick = () => answer(d, entry);
+    grid.appendChild(d);
+  });
+  renderStreak(); renderProgress();
+  setTimeout(() => speak(current[0]), 350);
+}
+
+function answer(el, entry) {
+  if (lock) return;
+  const p = st(current[0]);
+  const msg = document.getElementById("msg");
+  if (entry[0] === current[0]) {
+    lock = true;
+    el.classList.add("correct", "show-word");
+    p.streak += 1;
+    sessionScore += 1;
+    if (p.streak >= store.goal) {
+      p.mastered = true;
+      msg.textContent = "🎉 「" + current[0] + "」を覚えた！";
+    } else {
+      msg.textContent = "⭕ せいかい！";
+    }
+    msg.className = "msg good";
+    setSt(current[0], p);
+    renderStreak(); renderProgress();
+    speak(current[0]);
+    setTimeout(nextRound, 1100);
+  } else {
+    el.classList.add("wrong");
+    document.querySelectorAll("#grid .card").forEach(c => { if (c.dataset.word === current[0]) c.classList.add("show-word"); });
+    p.streak = 0;
+    setSt(current[0], p);
+    msg.textContent = "❌ ちがうよ。正解は 「" + current[0] + "」";
+    msg.className = "msg bad";
+    renderStreak();
+    speak(current[0]);
+  }
+}
+function goNextStage() {
+  if (store.stage < STAGES.length - 1) {
+    store.stage += 1; save();
+    document.getElementById("done-area").style.display = "none";
+    document.getElementById("karuta-area").style.display = "block";
+    renderStages(); nextRound();
+  }
+}
+
+/* ---------- flashcard mode ---------- */
+let flashEntry = null;
+function nextFlash() {
+  const pool = remaining().length ? remaining() : items();
+  flashEntry = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById("flash-answer").textContent = "";
+  const card = document.getElementById("flash-card");
+  card.innerHTML = '<span class="emoji">' + flashEntry[1] + "</span>";
+  fetchPhotos(flashEntry).then(urls => {
+    if (!urls.length) return;
+    const img = new Image();
+    img.onload = () => { card.innerHTML = ""; card.appendChild(img); };
+    img.src = urls[Math.floor(Math.random() * urls.length)];
+  });
+}
+function revealFlash() {
+  if (!flashEntry) return;
+  document.getElementById("flash-answer").textContent = flashEntry[0];
+  speak(flashEntry[0]);
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("mode-karuta").classList.toggle("on", m === "karuta");
+  document.getElementById("mode-flash").classList.toggle("on", m === "flash");
+  document.getElementById("karuta-area").style.display = m === "karuta" && !remaining().length ? "none" : (m === "karuta" ? "block" : "none");
+  document.getElementById("flash-area").style.display = m === "flash" ? "block" : "none";
+  if (m === "flash") nextFlash(); else if (current) speakCurrent();
+}
+function resetAll() {
+  if (!confirm("進み具合を全部リセットしますか？")) return;
+  store.progress = {}; store.stage = 0; save(); sessionScore = 0;
+  document.getElementById("done-area").style.display = "none";
+  document.getElementById("karuta-area").style.display = mode === "karuta" ? "block" : "none";
+  renderStages(); nextRound(); if (mode === "flash") nextFlash();
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+renderStages();
+nextRound();
+</script>
+</body>
+  </html>

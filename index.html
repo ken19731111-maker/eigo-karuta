@@ -58,6 +58,7 @@
   .gbadge { position: absolute; top: 10px; left: 10px; padding: 7px 14px; border-radius: 999px; font-size: 15px; font-weight: bold; color: #fff; letter-spacing: 1px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
   .gbadge.today { background: #F2994A; }
   .gbadge.yesterday { background: #5B6ABF; }
+  .gbadge.tomorrow { background: #E0719B; }
   .gsentence { text-align: center; font-size: 24px; font-weight: bold; margin: 6px 0 4px; min-height: 34px; }
   .gsentence .blank { color: #E8893B; border-bottom: 3px solid #F0C48C; padding: 0 8px; }
   .gsentence .filled { color: #58B368; }
@@ -331,10 +332,44 @@ const GSTAGE3 = [
 {s:"She sent me an email.",b:"She ___ me an email.",t:"yesterday",e:"📧",q:"sending email laptop",c:["sends","send","sent","sending"],a:"sent"},
 {s:"It rained yesterday.",b:"It ___ yesterday.",t:"yesterday",e:"🌧️",q:"rainy day window",c:["rains","rain","rained","raining"],a:"rained"}
 ];
+const GSTAGE4 = [
+{s:"I will visit Kyoto tomorrow.",b:"I ___ visit Kyoto tomorrow.",t:"tomorrow",e:"⛩️",q:"kyoto temple street",c:["will","was","is","do"],a:"will"},
+{s:"She will call you tonight.",b:"She ___ call you tonight.",t:"tomorrow",e:"📱",q:"woman calling phone night",c:["is","will","was","does"],a:"will"},
+{s:"It will rain tomorrow.",b:"It ___ rain tomorrow.",t:"tomorrow",e:"🌧️",q:"rainy day umbrella",c:["will","is","was","rains"],a:"will"},
+{s:"They will win the game.",b:"They ___ win the game.",t:"tomorrow",e:"⚽",q:"soccer team celebrating",c:["are","will","were","wins"],a:"will"},
+{s:"You will love this cake.",b:"You ___ love this cake.",t:"tomorrow",e:"🍰",q:"delicious cake",c:["was","is","will","loves"],a:"will"},
+{s:"We will help you.",b:"We ___ help you.",t:"tomorrow",e:"🤝",q:"people helping each other",c:["will","are","were","helps"],a:"will"},
+{s:"I am going to travel next week.",b:"I ___ travel next week.",t:"tomorrow",e:"✈️",q:"travel airplane vacation",c:["am going to","is going to","are going to","was going to"],a:"am going to"},
+{s:"She is going to study tonight.",b:"She ___ study tonight.",t:"tomorrow",e:"📚",q:"woman studying night desk",c:["am going to","is going to","are going to","were going to"],a:"is going to"},
+{s:"We are going to have a party on Saturday.",b:"We ___ have a party on Saturday.",t:"tomorrow",e:"🎉",q:"friends party fun",c:["is going to","am going to","are going to","was going to"],a:"are going to"},
+{s:"He is going to buy a new car.",b:"He ___ buy a new car.",t:"tomorrow",e:"🚗",q:"man buying new car",c:["are going to","am going to","were going to","is going to"],a:"is going to"},
+{s:"They are going to move to Osaka.",b:"They ___ move to Osaka.",t:"tomorrow",e:"📦",q:"moving boxes new home",c:["is going to","are going to","am going to","was going to"],a:"are going to"},
+{s:"I am going to be a teacher.",b:"I ___ be a teacher.",t:"tomorrow",e:"👩‍🏫",q:"teacher classroom dream",c:["is going to","are going to","am going to","were going to"],a:"am going to"}
+];
+const GSTAGE5 = [
+{s:"I was tired.",b:"I ___ tired.",t:"yesterday",e:"😴",q:"tired person resting",c:["am","is","was","will be"],a:"was"},
+{s:"I will visit Kyoto tomorrow.",b:"I ___ visit Kyoto tomorrow.",t:"tomorrow",e:"⛩️",q:"kyoto temple street",c:["will","visited","visit","visits"],a:"will"},
+{s:"They were busy.",b:"They ___ busy.",t:"yesterday",e:"👥",q:"busy office people night",c:["are","were","was","will"],a:"were"},
+{s:"It will rain tomorrow.",b:"It ___ rain tomorrow.",t:"tomorrow",e:"🌧️",q:"rainy day umbrella",c:["rained","will","is","rains"],a:"will"},
+{s:"I watched TV last night.",b:"I ___ TV last night.",t:"yesterday",e:"📺",q:"watching tv night",c:["watch","will watch","watched","watches"],a:"watched"},
+{s:"She is going to study tonight.",b:"She ___ study tonight.",t:"tomorrow",e:"📚",q:"woman studying night desk",c:["studied","is going to","was going to","studies"],a:"is going to"},
+{s:"She cooked dinner.",b:"She ___ dinner.",t:"yesterday",e:"🍳",q:"woman cooking dinner",c:["cooks","will cook","cooked","is going to cook"],a:"cooked"},
+{s:"We will help you.",b:"We ___ help you.",t:"tomorrow",e:"🤝",q:"people helping each other",c:["helped","will","are going","helps"],a:"will"},
+{s:"I went to the park.",b:"I ___ to the park.",t:"yesterday",e:"🌳",q:"walking in park",c:["go","will go","went","am going to"],a:"went"},
+{s:"They are going to move to Osaka.",b:"They ___ move to Osaka.",t:"tomorrow",e:"📦",q:"moving boxes new home",c:["moved","is going to","are going to","moves"],a:"are going to"},
+{s:"He ate sushi.",b:"He ___ sushi.",t:"yesterday",e:"🍣",q:"eating sushi",c:["eats","will eat","ate","is going to eat"],a:"ate"},
+{s:"He will call you tonight.",b:"He ___ call you tonight.",t:"tomorrow",e:"📱",q:"man calling phone",c:["called","will","calls","is"],a:"will"},
+{s:"We studied English.",b:"We ___ English.",t:"yesterday",e:"📚",q:"studying english books",c:["study","will study","studied","are going to study"],a:"studied"},
+{s:"I am going to travel next week.",b:"I ___ travel next week.",t:"tomorrow",e:"✈️",q:"travel airplane vacation",c:["traveled","am going to","was going to","travels"],a:"am going to"},
+{s:"It rained yesterday.",b:"It ___ yesterday.",t:"yesterday",e:"🌧️",q:"rainy day window",c:["rains","will rain","rained","is going to rain"],a:"rained"},
+{s:"You will love this cake.",b:"You ___ love this cake.",t:"tomorrow",e:"🍰",q:"delicious cake",c:["loved","will","loves","are going to"],a:"will"}
+];
 const GSTAGES = [
   { name: "文法1 be動詞・現在", items: GSTAGE1 },
   { name: "文法2 be動詞・過去", items: GSTAGE2 },
-  { name: "文法3 動詞の過去形", items: GSTAGE3 }
+  { name: "文法3 動詞の過去形", items: GSTAGE3 },
+  { name: "文法4 未来形", items: GSTAGE4 },
+  { name: "文法5 過去⇔未来ミックス", items: GSTAGE5 }
 ];
 const LS_KEY = "eigo_karuta_v2";
 let store = { progress: {}, goal: 5, stage: 0, gp: {}, gstage: 0 };
@@ -579,7 +614,7 @@ function gFillScene(el, it) {
   el.innerHTML = '<span class="emoji">' + it.e + "</span>";
   const badge = document.createElement("div");
   badge.className = "gbadge " + it.t;
-  badge.textContent = it.t === "today" ? "☀️ TODAY" : "🌙 YESTERDAY";
+  badge.textContent = it.t === "today" ? "☀️ TODAY" : (it.t === "tomorrow" ? "🌅 TOMORROW" : "🌙 YESTERDAY");
   el.appendChild(badge);
   fetchPhotos([it.s, it.e, it.q]).then(urls => {
     if (!urls.length) return;

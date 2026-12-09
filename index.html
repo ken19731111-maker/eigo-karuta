@@ -59,6 +59,7 @@
   .gbadge.today { background: #F2994A; }
   .gbadge.yesterday { background: #5B6ABF; }
   .gbadge.tomorrow { background: #E0719B; }
+  .gbadge.question { background: #58B368; }
   .gsentence { text-align: center; font-size: 24px; font-weight: bold; margin: 6px 0 4px; min-height: 34px; }
   .gsentence .blank { color: #E8893B; border-bottom: 3px solid #F0C48C; padding: 0 8px; }
   .gsentence .filled { color: #58B368; }
@@ -364,12 +365,31 @@ const GSTAGE5 = [
 {s:"It rained yesterday.",b:"It ___ yesterday.",t:"yesterday",e:"🌧️",q:"rainy day window",c:["rains","will rain","rained","is going to rain"],a:"rained"},
 {s:"You will love this cake.",b:"You ___ love this cake.",t:"tomorrow",e:"🍰",q:"delicious cake",c:["loved","will","loves","are going to"],a:"will"}
 ];
+const GSTAGE6 = [
+{s:"Do you like cats?",b:"___ you like cats?",t:"question",e:"🐱",q:"cute cat",c:["Do","Are","Can","Does"],a:"Do"},
+{s:"Are you tired?",b:"___ you tired?",t:"question",e:"😴",q:"tired person resting",c:["Are","Do","Is","Can"],a:"Are"},
+{s:"Can you swim?",b:"___ you swim?",t:"question",e:"🏊",q:"swimming pool person",c:["Can","Do","Are","Will"],a:"Can"},
+{s:"What time is it?",b:"___ time is it?",t:"question",e:"⏰",q:"clock watch time",c:["What","Where","When","Who"],a:"What"},
+{s:"Where is the station?",b:"___ is the station?",t:"question",e:"🚉",q:"train station",c:["Where","What","When","How"],a:"Where"},
+{s:"When is your birthday?",b:"___ is your birthday?",t:"question",e:"🎂",q:"birthday cake celebration",c:["When","Where","What","Who"],a:"When"},
+{s:"Who is that man?",b:"___ is that man?",t:"question",e:"👨",q:"man standing street",c:["Who","What","Where","When"],a:"Who"},
+{s:"How are you?",b:"___ are you?",t:"question",e:"😊",q:"happy smiling friends",c:["How","What","Where","Who"],a:"How"},
+{s:"Do you speak English?",b:"___ you speak English?",t:"question",e:"🗣️",q:"speaking english conversation",c:["Do","Does","Are","Can"],a:"Do"},
+{s:"Is this your book?",b:"___ this your book?",t:"question",e:"📖",q:"book on table",c:["Is","Are","Do","Does"],a:"Is"},
+{s:"Can I help you?",b:"___ I help you?",t:"question",e:"🤝",q:"helping hands people",c:["Can","Do","Are","Will"],a:"Can"},
+{s:"What do you want?",b:"___ do you want?",t:"question",e:"🎁",q:"gift present box",c:["What","Where","When","Who"],a:"What"},
+{s:"Where do you live?",b:"___ do you live?",t:"question",e:"🏠",q:"house home street",c:["Where","What","When","How"],a:"Where"},
+{s:"When do you get up?",b:"___ do you get up?",t:"question",e:"🌅",q:"sunrise morning waking up",c:["When","Where","What","Who"],a:"When"},
+{s:"Who do you like?",b:"___ do you like?",t:"question",e:"❤️",q:"friends smiling together",c:["Who","What","Where","When"],a:"Who"},
+{s:"How old are you?",b:"___ old are you?",t:"question",e:"🎈",q:"birthday party balloons",c:["How","What","Where","Who"],a:"How"}
+];
 const GSTAGES = [
   { name: "文法1 be動詞・現在", items: GSTAGE1 },
   { name: "文法2 be動詞・過去", items: GSTAGE2 },
   { name: "文法3 動詞の過去形", items: GSTAGE3 },
   { name: "文法4 未来形", items: GSTAGE4 },
-  { name: "文法5 過去⇔未来ミックス", items: GSTAGE5 }
+  { name: "文法5 過去⇔未来ミックス", items: GSTAGE5 },
+  { name: "文法6 疑問文", items: GSTAGE6 }
 ];
 const LS_KEY = "eigo_karuta_v2";
 let store = { progress: {}, goal: 5, stage: 0, gp: {}, gstage: 0 };
@@ -614,7 +634,7 @@ function gFillScene(el, it) {
   el.innerHTML = '<span class="emoji">' + it.e + "</span>";
   const badge = document.createElement("div");
   badge.className = "gbadge " + it.t;
-  badge.textContent = it.t === "today" ? "☀️ TODAY" : (it.t === "tomorrow" ? "🌅 TOMORROW" : "🌙 YESTERDAY");
+  badge.textContent = it.t === "question" ? "❓ QUESTION" : (it.t === "today" ? "☀️ TODAY" : (it.t === "tomorrow" ? "🌅 TOMORROW" : "🌙 YESTERDAY"));
   el.appendChild(badge);
   fetchPhotos([it.s, it.e, it.q]).then(urls => {
     if (!urls.length) return;

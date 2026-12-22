@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ぼくの英語チャット</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans",sans-serif;background:#fdf6ec;color:#3a3226}
+header{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:19px;margin:0}.sub{font-size:12px;color:#8a7a5f}
+#streak{background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#chat{padding:8px 14px 170px;display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
+.msg{max-width:86%;padding:11px 14px;border-radius:18px;line-height:1.55;font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.moka{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:#ffe3b3;align-self:flex-end;border-bottom-right-radius:4px}
+.jp{font-size:13px;color:#8a7a5f;margin-top:3px}
+.en{font-weight:700;font-size:18px}
+.speak{border:none;background:#f3e7d3;border-radius:999px;padding:4px 10px;margin-left:8px;font-size:14px;cursor:pointer}
+#choices{position:fixed;left:0;right:0;bottom:0;background:rgba(253,246,236,.96);padding:10px 14px 18px;border-top:1px solid #eadfc9}
+#choices .inner{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.choice{background:#fff;border:2px solid #eadfc9;border-radius:14px;padding:13px 14px;font-size:16px;text-align:left;cursor:pointer}
+.choice:active{transform:scale(.99)}
+.choice.good{border-color:#7bc47f;background:#eef8ee}
+.choice.bad{border-color:#e8a0a0;background:#fdf0f0}
+#hint{text-align:center;font-size:12px;color:#8a7a5f;margin-bottom:6px}
+#modes{display:flex;gap:8px;max-width:640px;margin:4px auto 0;padding:0 14px}
+.mode{flex:1;background:#fff;border:2px solid #eadfc9;border-radius:999px;padding:9px;font-size:15px;cursor:pointer}
+.mode.on{border-color:#e8a94e;background:#fff3df;font-weight:700}
+.shadow{border:none;background:#ffe3b3;border-radius:999px;padding:5px 12px;margin-left:6px;font-size:13px;cursor:pointer}
+</style></head><body>
+<header><div><h1>🐾 ぼくの英語チャット</h1><div class="sub">モカと英語でおしゃべり。間違えても大丈夫。</div></div><div id="streak">🔥 0日</div></header>
+<div id="modes"><button class="mode on" id="modeMine">🗣 ぼくの口癖</button><button class="mode" id="modeAll">🌏 みんなの日常</button></div>
+<div id="chat"></div>
+<div id="choices"><div class="inner"><div id="hint"></div><div id="btns"></div></div></div>
+<script>
+const PHRASES=[
+["できたよ","I did it."],["お願い","Please."],["ありがとう","Thank you."],["後は待とう","Let's just wait now."],
+["様子見を続ける","Let's keep watching for now."],["任せたよ","I'll leave it to you."],["それで行こう","Let's go with that."],
+["今はいいや","Not right now."],["そうか","I see."],["そうだね","Yeah, that's right."],["了解","Got it."],
+["お願いね","I'm counting on you."],["よろしく","Thanks in advance."],["焦らず、一歩ずつだね","Let's take it one step at a time, no rush."],
+["また明日ね","See you tomorrow."],["おやすみ","Good night."],["一安心だよ","That's a relief."],
+["気付かなかった","I didn't notice."],["ちょっと考える","Let me think about it."],["ごめん","Sorry."],
+["やってみようかな？","Maybe I'll give it a try."],["他は何か残ってる","Is there anything else left?"],
+["覚えておいてね","Please remember that."],["またね","See you later."],["どうする？","What should we do?"],
+["楽しみだね","I'm looking forward to it."],["後でやる","I'll do it later."],["今のままでいいよ","It's fine as it is."],
+["間違えた","I made a mistake."],["面白そう","That sounds interesting."],["この文面で送る","I'll send it with this wording."],
+["もうちょっと煮詰めよう","Let's think it through a bit more."],["それでお願い","Please go with that."]
+];
+const SCENES=[
+{q:"おはよう！今日は譲渡会の掲載、できた？",a:"I did it.",r:"やったね！"},
+{q:"この文案、どうする？",a:"Let's go with that.",r:"了解、それで進めるね。"},
+{q:"返信、まだ来てないね。",a:"Let's just wait now.",r:"うん、焦らず待とう。"},
+{q:"この作業、任せていい？",a:"I'll leave it to you.",r:"任された！"},
+{q:"新しいアイデア、どう思う？",a:"That sounds interesting.",r:"でしょ？やってみよう。"},
+{q:"今日はもう遅いね。",a:"See you tomorrow.",r:"また明日ね。おやすみ。"},
+{q:"この件、覚えておいてほしいな。",a:"Please remember that.",r:"覚えたよ。"},
+{q:"他にやること、ある？",a:"Is there anything else left?",r:"今日はこれで終わりだよ。"},
+{q:"写真、追加してくれたみたい。",a:"That's a relief.",r:"一安心だね。"},
+{q:"この機能、入れる？",a:"Not right now.",r:"わかった、今はやめておこう。"},
+{q:"間違えて消しちゃった…",a:"I made a mistake.",r:"大丈夫、すぐ直せるよ。"},
+{q:"明日の投稿、楽しみだね。",a:"I'm looking forward to it.",r:"私も楽しみ！"},
+{q:"この件、どう進める？",a:"Let me think about it.",r:"ゆっくり考えてね。"},
+{q:"ありがとう、助かったよ。",a:"Thank you.",r:"どういたしまして。"},
+{q:"このまま進めていい？",a:"It's fine as it is.",r:"うん、このままでいいよ。"},
+{q:"様子見、続ける？",a:"Let's keep watching for now.",r:"そうしよう。"},
+{q:"新しいこと、始めてみる？",a:"Maybe I'll give it a try.",r:"いいね、やってみよう。"},
+{q:"この文面で送っていい？",a:"I'll send it with this wording.",r:"うん、それで送ろう。"},
+{q:"まだ決めきれないね。",a:"Let's think it through a bit more.",r:"もう少し煮詰めよう。"},
+{q:"お願い、確認して。",a:"I'm counting on you.",r:"任せて。"}
+];
+// みんなの日常：場面（絵文字＋状況）→ 返事。訳を覚えるのではなく、場面と音で覚える形。
+const SCENES_ALL=[
+{q:"☀️ 朝、起きたばかり。家族に声をかけるなら？",a:"Good morning.",jp:"おはよう",r:"いい朝だね。"},
+{q:"☕ コーヒーをすすめられた。欲しい時は？",a:"Yes, please.",jp:"はい、お願いします",r:"どうぞ。"},
+{q:"🙏 人にぶつかりそうになった。まず一言？",a:"Excuse me.",jp:"すみません",r:"大丈夫だよ。"},
+{q:"🛒 お店で値段を聞きたい時は？",a:"How much is it?",jp:"いくらですか？",r:"レジで聞いてみよう。"},
+{q:"🚃 電車を乗り間違えた。降りて乗り換えよう。",a:"I took the wrong train.",jp:"電車を乗り間違えた",r:"大丈夫、戻れるよ。"},
+{q:"🌧 雨が降ってきた。傘、持ってる？",a:"It's raining.",jp:"雨が降ってる",r:"傘、あるといいね。"},
+{q:"😋 ごはんがおいしい！一言どうぞ。",a:"It's delicious.",jp:"おいしい",r:"よかった！"},
+{q:"📱 電話が鳴ってる。出られない時は？",a:"I can't answer right now.",jp:"今は出られない",r:"後でかけ直そう。"},
+{q:"🏃 待ち合わせに遅れそう。連絡するなら？",a:"I'm on my way.",jp:"今向かってるよ",r:"気をつけてね。"},
+{q:"🤔 相手の言ったことが聞き取れなかった。",a:"Could you say that again?",jp:"もう一度言ってもらえますか？",r:"ゆっくり言うね。"},
+{q:"😴 もう眠い。寝る前のあいさつは？",a:"Good night.",jp:"おやすみ",r:"いい夢を。"},
+{q:"🎉 友だちの誕生日。声をかけるなら？",a:"Happy birthday!",jp:"お誕生日おめでとう",r:"喜んでくれるね。"},
+{q:"🆘 道に迷った。助けを求めるなら？",a:"I'm lost.",jp:"道に迷いました",r:"地図を見よう。"},
+{q:"💪 重い荷物を持ってる人を見かけた。",a:"Let me help you.",jp:"手伝いますよ",r:"ありがとう、助かる。"},
+{q:"⏰ 明日は早い。もう寝なきゃ。",a:"I have to get up early tomorrow.",jp:"明日は早く起きなきゃ",r:"早めに休もう。"},
+{q:"🐱 猫が寄ってきた。かわいい！",a:"You're so cute.",jp:"かわいいね",r:"なでてあげて。"},
+{q:"🍽 おなかすいた。何か食べよう。",a:"I'm hungry.",jp:"おなかすいた",r:"何にしようか。"},
+{q:"👋 帰る時間。友だちにあいさつするなら？",a:"See you later.",jp:"またね",r:"気をつけて帰ってね。"},
+{q:"😊 助けてもらった。お礼を言うなら？",a:"Thank you so much.",jp:"本当にありがとう",r:"どういたしまして。"},
+{q:"🌙 今日も一日お疲れさま。自分に一言？",a:"I did my best today.",jp:"今日もよく頑張った",r:"お疲れさま。"}
+];
+let mode='mine';
+const chat=document.getElementById('chat'),btns=document.getElementById('btns'),hint=document.getElementById('hint');
+let store={days:{},seen:{}};try{store=Object.assign(store,JSON.parse(localStorage.getItem('eigo_chat_v1')||'{}'))}catch(e){}
+function save(){localStorage.setItem('eigo_chat_v1',JSON.stringify(store))}
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return dstr(new Date())}
+store.days[today()]=1;save();
+(function(){let n=0,d=new Date();while(store.days[dstr(d)]){n++;d.setDate(d.getDate()-1)}document.getElementById('streak').textContent='🔥 '+n+'日'})();
+function speak(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate||.92;speechSynthesis.speak(u)}catch(e){}}
+function shadow(t){speak(t,.68);setTimeout(()=>speak(t,.95),Math.max(1400,t.length*95))}
+function add(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+let queue=[],idx=0,score=0;
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function start(){
+  queue=shuffle([...(mode==='mine'?SCENES:SCENES_ALL)]).slice(0,8);idx=0;score=0;
+  const h=new Date().getHours();
+  const greet=h<11?'おはよう':h<17?'こんにちは':'こんばんは';
+  add('moka',greet+'🐾 今日の会話、8往復だけやろう。<div class="jp">'+(mode==='mine'?'君の口癖から出るよ。合う英語を選んでね。':'場面を見て、合う返事を選んでね。訳より、場面と音で覚えよう。')+'</div>');
+  next();
+}
+document.getElementById('modeMine').onclick=()=>{if(mode==='mine')return;mode='mine';document.getElementById('modeMine').classList.add('on');document.getElementById('modeAll').classList.remove('on');start()};
+document.getElementById('modeAll').onclick=()=>{if(mode==='all')return;mode='all';document.getElementById('modeAll').classList.add('on');document.getElementById('modeMine').classList.remove('on');start()};
+function next(){
+  btns.innerHTML='';
+  if(idx>=queue.length){
+    add('moka','お疲れさま！今日は <b>'+score+' / '+queue.length+'</b> だったよ🐾<div class="jp">また明日、続きをやろう。</div>');
+    hint.textContent='';
+    const b=document.createElement('button');b.className='choice';b.textContent='もう8往復やる';b.onclick=start;btns.appendChild(b);
+    return;
+  }
+  const s=queue[idx];
+  add('moka',esc(s.q));
+  hint.textContent=(idx+1)+' / '+queue.length;
+  const pool=mode==='mine'?PHRASES.map(p=>p[1]):SCENES_ALL.map(p=>p.a);
+  const wrong=shuffle(pool.filter(p=>p!==s.a)).slice(0,2);
+  const opts=shuffle([s.a,...wrong]);
+  opts.forEach(o=>{
+    const b=document.createElement('button');b.className='choice';b.textContent=o;
+    b.onclick=()=>{
+      [...btns.children].forEach(x=>x.disabled=true);
+      if(o===s.a){b.classList.add('good');score++;store.seen[s.a]=(store.seen[s.a]||0)+1;save();}
+      else b.classList.add('bad');
+      const jp=s.jp||(PHRASES.find(p=>p[1]===s.a)||['',''])[0];
+      const q=s.a.replace(/'/g,"\\'");
+      add('me','<span class="en">'+esc(s.a)+'</span><button class="speak" onclick="speak(\''+q+'\')">🔊</button><button class="shadow" onclick="shadow(\''+q+'\')">🗣 ゆっくり→真似して</button><div class="jp">'+esc(jp)+'</div>');
+      speak(s.a);
+      setTimeout(()=>{add('moka',esc(s.r));idx++;setTimeout(next,650)},700);
+    };
+    btns.appendChild(b);
+  });
+}
+start();
+</script></body></html>
